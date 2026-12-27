@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f4e79">
+<title>九上英语单词默写 · 家长监督版</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  background:#f2f5f9;color:#1a2330;min-height:100vh;font-size:16px;
+  padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:10;
+  background:linear-gradient(135deg,#1f4e79,#2d6ca3);color:#fff;
+  padding:14px 16px;display:flex;align-items:center;gap:10px;
+  box-shadow:0 2px 10px rgba(31,78,121,.25)}
+header h1{font-size:16px;margin:0;font-weight:600;flex:1;line-height:1.3}
+header .sub{font-size:11px;opacity:.75;font-weight:400;display:block}
+.view{display:none;padding:16px;max-width:560px;margin:0 auto}
+.view.active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+#stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#fff;border-radius:14px;padding:12px 8px;text-align:center;
+  box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.stat b{display:block;font-size:22px;color:#1f4e79}
+.stat span{font-size:12px;color:#7a8699}
+.stat.warn b{color:#e0533d}
+
+.info{background:#eaf2fa;border:1px solid #d3e3f2;border-radius:12px;
+  padding:11px 13px;font-size:13px;color:#2d5f8f;margin-bottom:14px;line-height:1.5}
+
+.unit{background:#fff;border-radius:14px;padding:14px;margin-bottom:11px;
+  box-shadow:0 1px 4px rgba(0,0,0,.05);cursor:pointer;transition:.15s;border:1px solid #eef1f6}
+.unit:active{transform:scale(.985);background:#f8fafc}
+.u-head{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.u-no{background:#e8f0f8;color:#1f4e79;font-weight:700;font-size:12px;padding:3px 8px;border-radius:7px}
+.u-title{flex:1;font-weight:600;font-size:15px}
+.u-n{font-size:12px;color:#8b97a8}
+.u-foot{display:flex;justify-content:space-between;font-size:12px;color:#8b97a8}
+.tag-bad{color:#e0533d;font-weight:600}
+
+.actions{display:grid;gap:10px;margin-top:16px}
+.btn{width:100%;border:none;border-radius:13px;padding:15px;font-size:16px;
+  font-weight:600;cursor:pointer;transition:.15s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:linear-gradient(135deg,#1f4e79,#2d6ca3);color:#fff;
+  box-shadow:0 4px 12px rgba(31,78,121,.28)}
+.btn-ghost{background:#fff;color:#1f4e79;border:1px solid #d5e0ec}
+.btn-warn{background:#fff;color:#e0533d;border:1px solid #f3d3cd}
+.btn-sm{padding:11px;font-size:14px;border-radius:11px}
+
+/* 默写卷 */
+.paper-head{text-align:center;margin-bottom:16px}
+.paper-head h2{margin:0 0 4px;font-size:19px;color:#1f4e79}
+.paper-head p{margin:0;font-size:12px;color:#8b97a8}
+#paperList{background:#fff;border-radius:14px;padding:6px 14px;
+  box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.prow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed #eef1f6}
+.prow:last-child{border-bottom:none}
+.pno{width:24px;text-align:right;font-size:13px;color:#9aa5b5;flex-shrink:0}
+.pbody{flex:1}
+.pcn{font-size:15px;font-weight:500;line-height:1.4}
+.pph{font-size:11px;color:#a5b0bf;font-family:"Times New Roman",serif;margin-top:1px}
+.pline{width:96px;height:1px;background:#dde4ed;flex-shrink:0}
+
+/* 批改 */
+.photo-box{background:#fff;border:1.5px dashed #c8d6e5;border-radius:14px;
+  padding:14px;text-align:center;margin-bottom:14px}
+#photoPreview img{max-width:100%;max-height:180px;border-radius:10px;margin-bottom:8px}
+.photo-btn{background:#eef4fa;color:#2d6ca3;border:none;border-radius:10px;
+  padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer}
+#photoTip{font-size:12px;color:#9aa5b5;margin-top:8px}
+
+.ghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ghead h3{margin:0;font-size:16px;color:#1f4e79}
+#gCount{font-size:12px;color:#8b97a8}
+.gtools{display:flex;gap:8px;margin-bottom:10px}
+.gtools button{flex:1;background:#fff;border:1px solid #d5e0ec;border-radius:10px;
+  padding:9px;font-size:13px;color:#2d6ca3;cursor:pointer}
+
+#gradeList{background:#fff;border-radius:14px;overflow:hidden;
+  box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.grow{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid #f2f5f9;
+  cursor:pointer;transition:.12s}
+.grow:last-child{border-bottom:none}
+.grow.bad{background:#fdf1ef}
+.gleft{flex:1;min-width:0}
+.gcn{font-size:14px;color:#2b3a4d;line-height:1.35}
+.genswer{font-size:15px;font-weight:700;color:#1c9e5a;margin-top:3px;letter-spacing:.3px}
+.genswer.hide{font-size:0;color:#b9c5d3}
+.genswer.hide .gph{display:none}
+.genswer.hide:after{content:"（点上方按钮显示答案）";font-size:12px;font-weight:400;font-style:italic;color:#b9c5d3}
+.gph{font-size:12px;color:#8b97a8;font-weight:400;font-family:"Times New Roman",serif}
+.gmark{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:20px;font-weight:700;flex-shrink:0;
+  background:#eafaf0;color:#1c9e5a;margin-left:8px}
+.grow.bad .gmark{background:#fde3de;color:#d9412b}
+
+/* 结果 */
+.result-box{text-align:center;padding:18px 0 6px}
+.big-pct{font-size:54px;font-weight:800;color:#1f4e79;line-height:1}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.res-item{background:#fff;border-radius:13px;padding:14px;text-align:center;
+  box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.res-item b{display:block;font-size:26px}
+.res-item span{font-size:12px;color:#7a8699}
+.res-item.ok b{color:#1c9e5a}
+.res-item.bad b{color:#d9412b}
+#rWrongList{background:#fff;border-radius:13px;padding:6px 14px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.rw{padding:9px 0;border-bottom:1px dashed #eef1f6;font-size:14px}
+.rw:last-child{border-bottom:none}
+.rw b{color:#d9412b;margin-right:8px}
+.rwcn{color:#7a8699;font-size:13px}
+
+/* 错题本 */
+.wrow{background:#fff;border-radius:13px;padding:13px 14px;margin-bottom:10px;
+  display:flex;justify-content:space-between;align-items:center;
+  box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.wmain b{font-size:17px}
+.wph{font-size:12px;color:#8b97a8;margin-left:6px;font-family:"Times New Roman",serif}
+.wcn{font-size:12px;color:#7a8699;margin-top:3px}
+.mini{background:#eef3f9;border:none;border-radius:9px;padding:8px 12px;
+  font-size:13px;color:#2d6ca3;cursor:pointer;flex-shrink:0}
+.empty{text-align:center;color:#9aa5b5;padding:50px 0;font-size:15px}
+
+/* 历史 */
+.hrow{background:#fff;border-radius:13px;padding:13px 14px;margin-bottom:10px;
+  box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.hdate{font-size:12px;color:#9aa5b5}
+.hinfo{font-size:15px;margin:3px 0}
+.hinfo b{color:#1c9e5a}
+.hwords{font-size:12px;color:#8b97a8;line-height:1.5}
+
+.setting{background:#fff;border-radius:13px;margin-top:14px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.setting button{width:100%;background:none;border:none;padding:14px 16px;
+  font-size:14px;color:#2b3a4d;text-align:left;cursor:pointer}
+.hintbar{font-size:12px;color:#9aa5b5;text-align:center;margin-top:14px;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1>九上英语单词默写<span class="sub">沪教版·上海教育出版社 · 家长监督版</span></h1>
+</header>
+
+<!-- 首页 -->
+<section id="view-home" class="view active">
+  <div id="stat"></div>
+  <div class="info" id="lastInfo"></div>
+  <div id="units"></div>
+  <div class="actions">
+    <button class="btn btn-warn" onclick="startWrongPaper()">📕 错题重测（<span id="wrongCount">0</span>）</button>
+    <button class="btn btn-ghost" onclick="renderWrong()">错题本管理</button>
+    <button class="btn btn-ghost" onclick="renderHistory()">批改记录</button>
+  </div>
+  <div class="setting">
+    <button id="btnShuffle" onclick="toggleShuffle()">默写顺序：按课本</button>
+  </div>
+  <p class="hintbar">流程：选单元 → 孩子看中文在纸上默写 → 家长批改 → 自动生成错题本</p>
+</section>
+
+<!-- 默写卷 -->
+<section id="view-paper" class="view">
+  <div class="paper-head">
+    <h2 id="paperTitle">Unit 1</h2>
+    <p id="paperSub"></p>
+  </div>
+  <div id="paperList"></div>
+  <div class="actions">
+    <button class="btn btn-primary" onclick="goGrade()">✅ 孩子写完了，交给家长批改</button>
+    <button class="btn btn-ghost btn-sm" onclick="renderHome()">返回首页</button>
+  </div>
+</section>
+
+<!-- 家长批改 -->
+<section id="view-grade" class="view">
+  <div class="ghead">
+    <h3 id="gTitle">批改</h3>
+    <span id="gCount"></span>
+  </div>
+
+  <div class="photo-box">
+    <div id="photoPreview"></div>
+    <label class="photo-btn" for="photoInput">📷 上传孩子的默写照片（可选）</label>
+    <input id="photoInput" type="file" accept="image/*" capture="environment"
+           style="display:none" onchange="onPhoto(event)">
+    <div id="photoTip">拍照留档，方便对照批改</div>
+  </div>
+
+  <div class="gtools">
+    <button onclick="allRight()">全部标为正确</button>
+    <button id="btnShowAnswer" onclick="toggleAnswer()">隐藏答案</button>
+  </div>
+
+  <div id="gradeList"></div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="submitGrade()">提交批改，生成错题本</button>
+    <button class="btn btn-ghost btn-sm" onclick="renderHome()">取消</button>
+  </div>
+  <p class="hintbar">默认全部正确，点错的条目改为 ✗ 即可</p>
+</section>
+
+<!-- 结果 -->
+<section id="view-result" class="view">
+  <div class="result-box"><div class="big-pct" id="rPct">0%</div></div>
+  <div class="res-grid">
+    <div class="res-item ok"><b id="rOk">0</b><span>正确</span></div>
+    <div class="res-item bad"><b id="rBad">0</b><span>错误</span></div>
+  </div>
+  <div id="rWrongList"></div>
+  <div class="actions">
+    <button class="btn btn-primary" onclick="renderHome()">返回首页</button>
+    <button class="btn btn-warn" onclick="startWrongPaper()">立即重测错题</button>
+  </div>
+</section>
+
+<!-- 错题本 -->
+<section id="view-wrong" class="view">
+  <div class="ghead"><h3>错题本</h3><span id="wrongTotal"></span></div>
+  <div id="wrongList"></div>
+  <div class="actions">
+    <button class="btn btn-primary" onclick="startWrongPaper()">开始错题重测</button>
+    <button class="btn btn-warn" onclick="clearWrong()">清空错题本</button>
+    <button class="btn btn-ghost btn-sm" onclick="renderHome()">返回</button>
+  </div>
+</section>
+
+<!-- 历史 -->
+<section id="view-history" class="view">
+  <div class="ghead"><h3>批改记录</h3></div>
+  <div id="hisList"></div>
+  <div class="actions"><button class="btn btn-ghost btn-sm" onclick="renderHome()">返回</button></div>
+</section>
+
+<script>
+const WORDS = [{"unit":1,"title":"Great people","words":[{"w":"outstanding","p":"aʊtˈstændɪŋ","c":"adj.优秀的；杰出的"},{"w":"old-fashioned","p":"ˌəʊld ˈfæʃnd","c":"adj.陈旧的；过时的"},{"w":"classical","p":"ˈklæsɪkl","c":"adj.古典的；经典的"},{"w":"ordinary","p":"ˈɔːdnri","c":"adj.普通的；平凡的"},{"w":"poet","p":"ˈpəʊɪt","c":"n.诗人"},{"w":"convinced","p":"kənˈvɪnst","c":"adj.坚信的；确信的"},{"w":"philosopher","p":"fəˈlɒsəfə(r)","c":"n.哲学家"},{"w":"dramatist","p":"ˈdræmətɪst","c":"n.剧作家"},{"w":"judgement","p":"ˈdʒʌdʒmənt","c":"n.看法；意见；评价"},{"w":"evaluation","p":"ɪˌvæljuˈeɪʃn","c":"n.评价；评估"},{"w":"consider","p":"kənˈsɪdə(r)","c":"v.认为；觉得"},{"w":"background","p":"ˈbækɡraʊnd","c":"n.背景"},{"w":"significant","p":"sɪɡˈnɪfɪkənt","c":"adj.有重大意义的；显著的"},{"w":"milestone","p":"ˈmaɪlstəʊn","c":"n.重要事件；里程碑"},{"w":"manage","p":"ˈmænɪdʒ","c":"v.完成（困难的事）"},{"w":"impact","p":"ˈɪmpækt","c":"n.巨大影响；强大作用"},{"w":"truth","p":"truːθ","c":"n.真理"},{"w":"concentrated","p":"ˈkɒnsntreɪtɪd","c":"adj.全神贯注的；全力以赴的"},{"w":"belief","p":"bɪˈliːf","c":"n.相信"},{"w":"with something in mind","p":"wɪð ˈsʌmθɪŋ ɪn maɪnd","c":"phr.考虑到……"},{"w":"in addition to","p":"ɪn əˈdɪʃn tuː","c":"phr.除…… 之外"},{"w":"be fond of","p":"biː fɒnd ɒv","c":"phr.喜爱"},{"w":"reach for","p":"riːtʃ fɔː","c":"phr.伸手去拿"},{"w":"fight for","p":"faɪt fɔː","c":"phr.为…… 作斗争"},{"w":"lamp","p":"læmp","c":"n.灯"}]},{"unit":2,"title":"Great ideas","words":[{"w":"firm","p":"fɜːm","c":"adj.牢固的；坚硬的"},{"w":"ignorance","p":"ˈɪɡnərəns","c":"n.无知"},{"w":"application","p":"ˌæplɪˈkeɪʃn","c":"n.（尤指理论、发现等的）应用"},{"w":"fancy","p":"ˈfænsi","c":"adj.精致的；绚丽的"},{"w":"satisfied","p":"ˈsætɪsfaɪd","c":"adj.满意的；满足的"},{"w":"prince","p":"prɪns","c":"n.王子"},{"w":"displace","p":"dɪsˈpleɪs","c":"v.排出；挤出；取代；替代"},{"w":"fool","p":"fuːl","c":"v.欺骗；愚弄"},{"w":"prison","p":"ˈprɪzn","c":"n.监狱；牢狱"},{"w":"wire","p":"ˈwaɪə(r)","c":"n.金属丝；电线"},{"w":"prove","p":"pruːv","c":"v.证明；证实"},{"w":"hardly","p":"ˈhɑːdli","c":"adv.几乎不；几乎没有"},{"w":"balanced","p":"ˈbælənst","c":"adj.保持（或显示）平衡的"},{"w":"reject","p":"rɪˈdʒekt","c":"v.拒绝接受；不予考虑"},{"w":"thus","p":"ðʌs","c":"adv.因此；如此"},{"w":"be satisfied with","p":"biː ˈsætɪsfaɪd wɪð","c":"phr.对…… 感到满足"},{"w":"fill ... with","p":"fɪl wɪð","c":"phr.充满；装满"},{"w":"run over","p":"rʌn ˈəʊvə","c":"phr.溢出"},{"w":"go straight to","p":"ɡəʊ streɪt tuː","c":"phr.直奔"},{"w":"lightning rod","p":"ˈlaɪtnɪŋ rɒd","c":"phr.避雷针"},{"w":"as a whole","p":"æz ə həʊl","c":"phr.作为一个整体；总体上"},{"w":"get something across","p":"ɡet ˈsʌmθɪŋ əˈkrɒs","c":"phr.把某事讲清楚"}]},{"unit":3,"title":"Family traditions","words":[{"w":"indeed","p":"ɪnˈdiːd","c":"adv.确实（强调肯定的陈述或答复）"},{"w":"match","p":"mætʃ","c":"n.火柴"},{"w":"shame","p":"ʃeɪm","c":"n.令人惋惜的事；让人遗憾的事"},{"w":"remove","p":"rɪˈmuːv","c":"v.去掉"},{"w":"lower","p":"ˈləʊə(r)","c":"v.把…… 放低"},{"w":"practice","p":"ˈpræktɪs","c":"n.实践；实际行动"},{"w":"decision","p":"dɪˈsɪʒn","c":"n.决定"},{"w":"cheat","p":"tʃiːt","c":"v.欺骗；蒙骗"},{"w":"strengthen","p":"ˈstreŋθn","c":"v.加强；增强；巩固"},{"w":"fold","p":"fəʊld","c":"v.折叠"},{"w":"repetition","p":"ˌrepəˈtɪʃn","c":"n.重复"},{"w":"pardon","p":"ˈpɑːdn","c":"excl.（用于请求别人重复某事）请再说一遍"},{"w":"vacation","p":"vəˈkeɪʃn","c":"n.假期"},{"w":"somehow","p":"ˈsʌmhaʊ","c":"adv.不知为什么"},{"w":"awkward","p":"ˈɔːkwəd","c":"adj.令人尴尬的"},{"w":"laughter","p":"ˈlɑːftə(r)","c":"n.笑；笑声"},{"w":"tear","p":"tɪə(r)","c":"n.眼泪"},{"w":"with admiration","p":"wɪð ˌædməˈreɪʃn","c":"phr.钦佩地；赞赏地"},{"w":"right and wrong","p":"raɪt ənd rɒŋ","c":"phr.是非"},{"w":"fresh in one's memory","p":"freʃ ɪn wʌnz ˈmeməri","c":"phr.记忆犹新"},{"w":"bed sheet","p":"bed ʃiːt","c":"phr.床单"}]},{"unit":4,"title":"A better me","words":[{"w":"manage","p":"ˈmænɪdʒ","c":"v.明智地使用（金钱、时间、信息等）"},{"w":"pressure","p":"ˈpreʃə(r)","c":"n.心理压力；紧张"},{"w":"addicted","p":"əˈdɪktɪd","c":"adj.上瘾的"},{"w":"bullying","p":"ˈbʊliɪŋ","c":"n.霸凌；仗势作恶"},{"w":"charge","p":"tʃɑːdʒ","c":"n.职责；责任"},{"w":"awful","p":"ˈɔːfl","c":"adj.很坏的；极讨厌的"},{"w":"focus","p":"ˈfəʊkəs","c":"v.集中（注意力）"},{"w":"affect","p":"əˈfekt","c":"v.影响"},{"w":"hate","p":"heɪt","c":"v.厌恶；讨厌"},{"w":"embarrassed","p":"ɪmˈbærəst","c":"adj.窘迫的；尴尬的"},{"w":"mad","p":"mæd","c":"adj.很生气"},{"w":"mess","p":"mes","c":"v.弄脏；弄乱"},{"w":"radio","p":"ˈreɪdiəʊ","c":"n.广播"},{"w":"ashamed","p":"əˈʃeɪmd","c":"adj.惭愧；羞愧"},{"w":"respond","p":"rɪˈspɒnd","c":"v.（口头或书面）回答"},{"w":"sympathy","p":"ˈsɪmpəθi","c":"n.同情"},{"w":"section","p":"ˈsekʃn","c":"n.部分"},{"w":"newspaper","p":"ˈnjuːzpeɪpə(r)","c":"n.报纸"},{"w":"operate","p":"ˈɒpəreɪt","c":"v.运营；管理"},{"w":"helpline","p":"ˈhelplaɪn","c":"n.服务热线（提供咨询和信息的电话）"},{"w":"click","p":"klɪk","c":"n.（对鼠标的）点击"},{"w":"get addicted to","p":"ɡet əˈdɪktɪd tuː","c":"phr.对…… 上瘾；沉溺于……"},{"w":"be in charge of","p":"biː ɪn tʃɑːdʒ ɒv","c":"phr.负责"},{"w":"focus on","p":"ˈfəʊkəs ɒn","c":"phr.集中"},{"w":"drive somebody mad","p":"draɪv ˈsʌmbədi mæd","c":"phr.使某人发狂"},{"w":"mess something up","p":"mes ˈsʌmθɪŋ ʌp","c":"phr.弄脏；弄乱"},{"w":"hit it off with somebody","p":"hɪt ɪt ɒf wɪð ˈsʌmbədi","c":"phr.和某人投缘"},{"w":"fall out with somebody","p":"fɔːl aʊt wɪð ˈsʌmbədi","c":"phr.与某人闹翻"},{"w":"feel ashamed of","p":"fiːl əˈʃeɪmd ɒv","c":"phr.感到羞耻"},{"w":"advice column","p":"ədˈvaɪs ˈkɒləm","c":"phr.（报纸或杂志的）答问专栏"},{"w":"agony aunt","p":"ˈæɡəni ɑːnt","c":"phr.（报纸或杂志的）答问专栏作者"}]},{"unit":5,"title":"My time, my joy","words":[{"w":"director","p":"dəˈrektə(r)","c":"n.（电影、戏剧等的）导演"},{"w":"studio","p":"ˈstjuːdiəʊ","c":"n.（广播、电视的）演播室"},{"w":"contestant","p":"kənˈtestənt","c":"n.比赛者；竞争者"},{"w":"upon","p":"əˈpɒn","c":"prep.（同 on）在…… 上"},{"w":"zone","p":"zəʊn","c":"n.区域"},{"w":"outdoors","p":"ˌaʊtˈdɔːz","c":"adv.在户外；在野外"},{"w":"conduct","p":"kənˈdʌkt","c":"v.实施"},{"w":"concert","p":"ˈkɒnsət","c":"n.音乐会；演奏会"},{"w":"gain","p":"ɡeɪn","c":"v.获得"},{"w":"recommendation","p":"ˌrekəmenˈdeɪʃn","c":"n.推荐；介绍"},{"w":"plot","p":"plɒt","c":"n.故事情节"},{"w":"calm","p":"kɑːm","c":"v.使平静"},{"w":"snowboarding","p":"ˈsnəʊbɔːdɪŋ","c":"n.滑雪板运动"},{"w":"challenging","p":"ˈtʃælɪndʒɪŋ","c":"adj.挑战性的；考验能力的"},{"w":"aim","p":"eɪm","c":"n.目的；目标"},{"w":"various","p":"ˈveəriəs","c":"adj.各种不同的；各种各样的"},{"w":"lighting operator","p":"ˈlaɪtɪŋ ˈɒpəreɪtə","c":"phr.灯光师"},{"w":"make-up artist","p":"ˈmeɪk ʌp ˈɑːtɪst","c":"phr.化妆师"},{"w":"sound operator","p":"saʊnd ˈɒpəreɪtə","c":"phr.音响师"},{"w":"quiz show","p":"kwɪz ʃəʊ","c":"phr.智力竞赛节目"},{"w":"reality show","p":"riˈæləti ʃəʊ","c":"phr.真人秀节目"},{"w":"talent show","p":"ˈtælənt ʃəʊ","c":"phr.才艺表演"},{"w":"talk show","p":"tɔːk ʃəʊ","c":"phr.脱口秀"},{"w":"travel show","p":"ˈtrævl ʃəʊ","c":"phr.旅游节目"},{"w":"TV drama","p":"ˌtiː ˈviː ˈdrɑːmə","c":"phr.电视连续剧"},{"w":"shine down upon somebody","p":"ʃaɪn daʊn əˈpɒn ˈsʌmbədi","c":"phr.照在某人身上"},{"w":"pass out","p":"pɑːs aʊt","c":"phr.昏迷；失去知觉"},{"w":"time zone","p":"taɪm zəʊn","c":"phr.时区"},{"w":"hang out","p":"hæŋ aʊt","c":"phr.常去某处"},{"w":"film review","p":"fɪlm rɪˈvjuː","c":"phr.影评"},{"w":"board game","p":"bɔːd ɡeɪm","c":"phr.棋类游戏"}]},{"unit":6,"title":"Food and health","words":[{"w":"boil","p":"bɔɪl","c":"v.用沸水煮（或烫洗）"},{"w":"biscuit","p":"ˈbɪskɪt","c":"n.饼干"},{"w":"score","p":"skɔː(r)","c":"n.分数；得分"},{"w":"tofu","p":"ˈtəʊfuː","c":"n.豆腐"},{"w":"stuff","p":"stʌf","c":"n.东西"},{"w":"overweight","p":"ˌəʊvəˈweɪt","c":"adj.超重的"},{"w":"sugary","p":"ˈʃʊɡəri","c":"adj.含糖的"},{"w":"menu","p":"ˈmenjuː","c":"n.菜单"},{"w":"cucumber","p":"ˈkjuːkʌmbə(r)","c":"n.黄瓜"},{"w":"carrot","p":"ˈkærət","c":"n.胡萝卜"},{"w":"cabbage","p":"ˈkæbɪdʒ","c":"n.甘蓝；卷心菜"},{"w":"preference","p":"ˈprefrəns","c":"n.偏爱；爱好"},{"w":"waiter","p":"ˈweɪtə(r)","c":"n.服务员"},{"w":"sweat","p":"swet","c":"n.汗水"},{"w":"soil","p":"sɔɪl","c":"n.土壤"},{"w":"welcoming","p":"ˈwelkəmɪŋ","c":"adj.令人感到惬意的"},{"w":"gentle","p":"ˈdʒentl","c":"adj.温和的"},{"w":"whisper","p":"ˈwɪspə(r)","c":"v.低语；私语"},{"w":"tend","p":"tend","c":"v.照料；照管"},{"w":"fizzy drink","p":"ˈfɪzi drɪŋk","c":"phr.起泡饮料"},{"w":"fried food","p":"fraɪd fuːd","c":"phr.油炸食品"},{"w":"a balanced diet","p":"ə ˈbælənst ˈdaɪət","c":"phr.均衡的饮食"},{"w":"in general","p":"ɪn ˈdʒenrəl","c":"phr.通常；大体上"},{"w":"dairy product","p":"ˈdeəri ˈprɒdʌkt","c":"phr.乳制品"},{"w":"get through","p":"ɡet θruː","c":"phr.度过；通过"},{"w":"would rather","p":"wʊd ˈrɑːðə","c":"phr.宁愿；更喜欢"},{"w":"remind somebody of …","p":"rɪˈmaɪnd ˈsʌmbədi ɒv","c":"phr.使某人想起（类似的人、地方、事物等）"}]},{"unit":7,"title":"Reading Mark Twain","words":[{"w":"associate","p":"əˈsəʊsieɪt","c":"v.联系"},{"w":"humour","p":"ˈhjuːmə(r)","c":"n.幽默；幽默感"},{"w":"fence","p":"fens","c":"n.栅栏；篱笆"},{"w":"sink","p":"sɪŋk","c":"v.下沉；下陷"},{"w":"yard","p":"jɑːd","c":"n.码（长度单位，等于 0.9144 米）"},{"w":"survey","p":"səˈveɪ","c":"v.查看；审视"},{"w":"aloud","p":"əˈlaʊd","c":"adv.大声地"},{"w":"pity","p":"ˈpɪti","c":"n.遗憾；可惜"},{"w":"gentleman","p":"ˈdʒentlmən","c":"n.彬彬有礼的人；有教养的人"},{"w":"concern","p":"kənˈsɜːn","c":"n.担心；忧虑"},{"w":"sort","p":"sɔːt","c":"n.种类；类别"},{"w":"spring","p":"sprɪŋ","c":"n.活力；朝气"},{"w":"bet","p":"bet","c":"n.打赌"},{"w":"afterwards","p":"ˈɑːftəwədz","c":"adv.后来"},{"w":"brief","p":"briːf","c":"adj.简洁的；简单的"},{"w":"journalist","p":"ˈdʒɜːnəlɪst","c":"n.新闻记者"},{"w":"pilot","p":"ˈpaɪlət","c":"n.领航员；引水员"},{"w":"failure","p":"ˈfeɪljə(r)","c":"n.失败"},{"w":"regard","p":"rɪˈɡɑːd","c":"v.把…… 视为；看待"},{"w":"first-person point of view","p":"fɜːst ˈpɜːsn pɔɪnt əv vjuː","c":"phr.第一人称视角"},{"w":"pick up","p":"pɪk ʌp","c":"phr.捡起；重新开始"},{"w":"carry on with something","p":"ˈkæri ɒn wɪð ˈsʌmθɪŋ","c":"phr.继续做某事；坚持干某事"},{"w":"go on","p":"ɡəʊ ɒn","c":"phr.继续下去；持续"},{"w":"be particular about","p":"biː pəˈtɪkjələ əˈbaʊt","c":"phr.讲究；挑剔"},{"w":"get tired","p":"ɡet ˈtaɪəd","c":"phr.变得疲倦"},{"w":"with a spring in one’s step","p":"wɪð ə sprɪŋ ɪn wʌnz step","c":"phr.迈着轻快的步伐"},{"w":"public speaker","p":"ˈpʌblɪk ˈspiːkə","c":"phr.发言人；演讲者"},{"w":"make a fortune","p":"meɪk ə ˈfɔːtʃən","c":"phr.发财；赚大钱"},{"w":"pay ... back","p":"peɪ bæk","c":"phr.（向某人）还钱"}]},{"unit":8,"title":"The power of love","words":[{"w":"wallet","p":"ˈwɒlɪt","c":"n.钱包"},{"w":"possession","p":"pəˈzeʃn","c":"n.私人物品；个人财产"},{"w":"knee","p":"niː","c":"n.膝；膝盖"},{"w":"scarf","p":"skɑːf","c":"n.围巾"},{"w":"cash","p":"kæʃ","c":"n.现金"},{"w":"scissors","p":"ˈsɪzəz","c":"n.(pl.)剪刀"},{"w":"chain","p":"tʃeɪn","c":"n.链子"},{"w":"display","p":"dɪˈspleɪ","c":"n.陈列；展览"},{"w":"shelf","p":"ʃelf","c":"n.架子；搁板"},{"w":"bill","p":"bɪl","c":"n.账单"},{"w":"handmade","p":"ˌhændˈmeɪd","c":"adj.手工制作的"},{"w":"mutton","p":"ˈmʌtn","c":"n.羊肉"},{"w":"oven","p":"ˈʌvn","c":"n.烤箱"},{"w":"lie","p":"laɪ","c":"v.平放"},{"w":"analysis","p":"əˈnæləsɪs","c":"n.（对事物的）分析"},{"w":"conditions","p":"kənˈdɪʃnz","c":"n.（居住、工作或做事情的）环境"},{"w":"selfless","p":"ˈselfləs","c":"adj.无私的"},{"w":"poverty","p":"ˈpɒvəti","c":"n.贫困"},{"w":"handwritten","p":"ˌhændˈrɪtn","c":"adj.手写的"},{"w":"degree","p":"dɪˈɡriː","c":"n.度（温度单位）"},{"w":"flu","p":"fluː","c":"n.流感"},{"w":"pale","p":"peɪl","c":"adj.苍白的"},{"w":"earn","p":"ɜːn","c":"v.挣得；赚得"},{"w":"upstairs","p":"ˌʌpˈsteəz","c":"adv.在（或向）楼上"},{"w":"freeze","p":"friːz","c":"v.（使）冻结；结冰"},{"w":"porridge","p":"ˈpɒrɪdʒ","c":"n.粥"},{"w":"pass something down","p":"pɑːs ˈsʌmθɪŋ daʊn","c":"phr.使…… 世代相传"},{"w":"have no choice","p":"hæv nəʊ tʃɔɪs","c":"phr.别无选择"},{"w":"fix one’s eyes on","p":"fɪks wʌnz aɪz ɒn","c":"phr.凝视（某人）"},{"w":"a set of","p":"ə set ɒv","c":"phr.一套；一副；一组"},{"w":"take away","p":"teɪk əˈweɪ","c":"phr.带走；记住"},{"w":"photo album","p":"ˈfəʊtəʊ ˈælbəm","c":"phr.相册"},{"w":"turn out","p":"tɜːn aʊt","c":"phr.结果是"},{"w":"ivy vine","p":"ˈaɪvi vaɪn","c":"phr.常青藤"}]}];
+
+/* ================= 数据层 ================= */
+const KEY = 'jy9_parent_v1';
+let DB = loadDB();
+function loadDB(){
+  try{ return JSON.parse(localStorage.getItem(KEY)) || {wrong:{}, history:[]}; }
+  catch(e){ return {wrong:{}, history:[]}; }
+}
+function saveDB(){ localStorage.setItem(KEY, JSON.stringify(DB)); }
+
+/* ================= 状态 ================= */
+let paper = [];       // 当前默写卷词条
+let marks = [];       // 批改标记 true=对 false=错
+let curUnit = null;
+let shuffled = false;
+let photoData = null;
+let showAnswer = true;
+
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+
+function show(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  $('#'+id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ================= 首页 ================= */
+function renderHome(){
+  const wrongList = Object.keys(DB.wrong);
+  const total = WORDS.reduce((s,u)=>s+u.words.length,0);
+  const last = DB.history[DB.history.length-1];
+
+  $('#stat').innerHTML = `
+    <div class="stat"><b>${total}</b><span>词条总数</span></div>
+    <div class="stat warn"><b>${wrongList.length}</b><span>待订正</span></div>
+    <div class="stat"><b>${DB.history.length}</b><span>批改记录</span></div>`;
+
+  $('#units').innerHTML = WORDS.map(u=>{
+    const n=u.words.length;
+    const bad=u.words.filter(w=>DB.wrong[w.w]).length;
+    return `<div class="unit" onclick="startPaper(${u.unit})">
+      <div class="u-head"><span class="u-no">U${u.unit}</span>
+        <span class="u-title">${esc(u.title)}</span>
+        <span class="u-n">${n}词</span></div>
+      ${bad?`<div class="u-foot"><span>本单元错题 ${bad}</span><span class="tag-bad">需订正</span></div>`:
+            `<div class="u-foot"><span>点击生成默写卷</span></div>`}
+    </div>`;
+  }).join('');
+
+  $('#wrongCount').textContent = wrongList.length;
+  $('#lastInfo').innerHTML = last
+    ? `上次批改：${last.date} · U${last.unit} · 正确 ${last.ok}/${last.total}`
+    : '还没有批改记录，先从任一单元开始吧';
+  show('view-home');
+}
+
+/* ================= 生成默写卷 ================= */
+function startPaper(unit){
+  const u = WORDS.find(x=>x.unit===unit);
+  curUnit = unit;
+  paper = u.words.map(w=>({...w}));
+  if(shuffled) shuffle(paper);
+  marks = paper.map(()=>true);
+  photoData = null;
+  renderPaper();
+  show('view-paper');
+}
+
+function startWrongPaper(){
+  const list=[];
+  WORDS.forEach(u=>u.words.forEach(w=>{ if(DB.wrong[w.w]) list.push({...w}); }));
+  if(!list.length){ alert('错题本是空的～'); return; }
+  curUnit = 0;
+  paper = list;
+  shuffle(paper);
+  marks = paper.map(()=>true);
+  photoData = null;
+  renderPaper();
+  show('view-paper');
+}
+
+function renderPaper(){
+  $('#paperTitle').textContent = curUnit===0 ? '错题重测' : `Unit ${curUnit}`;
+  $('#paperSub').textContent = `${paper.length} 个词条 · 请按序号写在纸上`;
+  $('#paperList').innerHTML = paper.map((w,i)=>`
+    <div class="prow">
+      <span class="pno">${i+1}</span>
+      <div class="pbody">
+        <div class="pcn">${esc(w.c)}</div>
+        ${w.p?`<div class="pph">/${esc(w.p)}/</div>`:''}
+      </div>
+      <span class="pline"></span>
+    </div>`).join('');
+}
+
+/* ================= 批改 ================= */
+function goGrade(){
+  marks = paper.map(()=>true);
+  renderGrade();
+  show('view-grade');
+}
+
+function renderGrade(){
+  const wrongN = marks.filter(m=>!m).length;
+  $('#gTitle').textContent = curUnit===0?'错题重测':`Unit ${curUnit} 批改`;
+  $('#gCount').textContent = `共 ${paper.length} 个 · 已标错 ${wrongN} 个`;
+  $('#gradeList').innerHTML = paper.map((w,i)=>`
+    <div class="grow ${marks[i]?'':'bad'}" onclick="toggleMark(${i})">
+      <div class="gleft">
+        <div class="gcn">${i+1}. ${esc(w.c)}</div>
+        <div class="genswer ${showAnswer?'':'hide'}">${esc(w.w)}${w.p?' <span class="gph">/'+esc(w.p)+'/</span>':''}</div>
+      </div>
+      <div class="gmark">${marks[i]?'✓':'✗'}</div>
+    </div>`).join('');
+  $('#btnShowAnswer').textContent = showAnswer?'隐藏答案':'显示答案';
+}
+
+function toggleMark(i){
+  marks[i] = !marks[i];
+  renderGrade();
+}
+function toggleAnswer(){
+  showAnswer = !showAnswer;
+  renderGrade();
+}
+function allRight(){
+  marks = marks.map(()=>true);
+  renderGrade();
+}
+
+function submitGrade(){
+  const wrongWords = paper.filter((w,i)=>!marks[i]);
+  const ok = paper.length - wrongWords.length;
+
+  // 写入错题本
+  wrongWords.forEach(w=>{
+    if(!DB.wrong[w.w]) DB.wrong[w.w] = {unit:w.unit||curUnit, bad:0, first:today()};
+    DB.wrong[w.w].bad += 1;
+    DB.wrong[w.w].last = today();
+  });
+  // 本次全对的词，如果之前在错题本里，错误计数-1（连续两次全对则移出）
+  paper.filter((w,i)=>marks[i]).forEach(w=>{
+    const r = DB.wrong[w.w];
+    if(r){ r.ok = (r.ok||0)+1; if(r.ok>=2){ delete DB.wrong[w.w]; } }
+  });
+  wrongWords.forEach(w=>{ if(DB.wrong[w.w]) DB.wrong[w.w].ok = 0; });
+
+  DB.history.push({date:today(), unit:curUnit, total:paper.length, ok, bad:wrongWords.length,
+                   words:wrongWords.map(w=>w.w)});
+  saveDB();
+
+  $('#rPct').textContent = Math.round(ok/paper.length*100)+'%';
+  $('#rOk').textContent = ok;
+  $('#rBad').textContent = wrongWords.length;
+  $('#rWrongList').innerHTML = wrongWords.length
+    ? wrongWords.map(w=>`<div class="rw"><b>${esc(w.w)}</b> <span class="rwcn">${esc(w.c)}</span></div>`).join('')
+    : '<div class="empty" style="padding:20px 0">全部正确，很棒！</div>';
+  show('view-result');
+}
+
+/* ================= 拍照 ================= */
+function onPhoto(e){
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const rd = new FileReader();
+  rd.onload = ev=>{
+    photoData = ev.target.result;
+    $('#photoPreview').innerHTML = `<img src="${photoData}">`;
+    $('#photoTip').textContent = '已上传，可点击重新拍摄';
+  };
+  rd.readAsDataURL(f);
+}
+
+/* ================= 错题本 ================= */
+function renderWrong(){
+  const list=[];
+  WORDS.forEach(u=>u.words.forEach(w=>{
+    if(DB.wrong[w.w]) list.push({...w, unit:u.unit, bad:DB.wrong[w.w].bad, last:DB.wrong[w.w].last});
+  }));
+  list.sort((a,b)=>b.bad-a.bad);
+  $('#wrongTotal').textContent = list.length;
+  $('#wrongList').innerHTML = list.length ? list.map(w=>`
+    <div class="wrow">
+      <div class="wmain"><b>${esc(w.w)}</b>
+        <span class="wph">/${esc(w.p)}/</span>
+        <div class="wcn">${esc(w.c)} · U${w.unit} · 错${w.bad}次${w.last?' · '+w.last:''}</div></div>
+      <button class="mini" onclick="fixWord('${esc(w.w)}')">已订正</button>
+    </div>`).join('') : '<div class="empty">错题本是空的 👍</div>';
+  show('view-wrong');
+}
+function fixWord(w){
+  delete DB.wrong[w]; saveDB(); renderWrong();
+}
+function clearWrong(){
+  if(!confirm('清空全部错题记录？')) return;
+  DB.wrong = {}; saveDB(); renderWrong();
+}
+
+/* ================= 历史 ================= */
+function renderHistory(){
+  const h = DB.history.slice().reverse();
+  $('#hisList').innerHTML = h.length ? h.map(x=>`
+    <div class="hrow">
+      <div class="hdate">${x.date}</div>
+      <div class="hinfo">${x.unit===0?'错题重测':'Unit '+x.unit} · 正确 <b>${x.ok}</b>/${x.total}</div>
+      <div class="hwords">${x.bad?('错：'+x.words.join('、')):'全对'}</div>
+    </div>`).join('') : '<div class="empty">暂无记录</div>';
+  show('view-history');
+}
+
+/* ================= 设置 ================= */
+function toggleShuffle(){
+  shuffled = !shuffled;
+  $('#btnShuffle').textContent = '默写顺序：'+(shuffled?'随机':'按课本');
+}
+
+window.addEventListener('load', ()=>{
+  $('#btnShuffle').textContent = '默写顺序：按课本';
+  renderHome();
+});
+
+</script>
+</body>
+</html>
